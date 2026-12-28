@@ -1,0 +1,29 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - name: Build
+        run: |
+          mkdir -p app/www ~/.android
+          cp index.html icon-*.png manifest.webmanifest app/www/
+          cp debug.keystore ~/.android/debug.keystore
+          cd app
+          npm init -y
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          echo '{"appId":"com.k3dar.extertracker","appName":"Exter Tracker","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"auto"}}' > capacitor.config.json
+          npx cap add android
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in $RES/mipmap-*; do for f in $d/ic_launcher*.png; do cp ../icon-512.png $f; done; done
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exter-tracker-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
