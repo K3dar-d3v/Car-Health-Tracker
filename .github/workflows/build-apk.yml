@@ -16,7 +16,7 @@ jobs:
           cp debug.keystore ~/.android/debug.keystore
           cd app
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/haptics@7
           echo '{"appId":"com.k3dar.extertracker","appName":"Exter Tracker","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"auto"}}' > capacitor.config.json
           npx cap add android
           RES=android/app/src/main/res
